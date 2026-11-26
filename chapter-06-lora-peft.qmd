@@ -49,6 +49,8 @@ $$\Delta W \approx B \cdot A, \quad A \in \mathbb{R}^{r \times d_{in}}, \ B \in 
 
 微调结束后有两个产物选项：**合并**（把 $\Delta W$ 加回 $W_0$，推理零开销）或**保留适配器**（几 MB 的小文件，可在同一底座上切换多套"人格"）。
 
+![LoRA 与 QLoRA：冻结主权重 + 低秩旁路适配架构](assets/diagrams/lora-qlora-arch.svg)
+
 ## 实现路径 A：手写 LoRA（40 行核心）
 
 ```python
@@ -116,6 +118,10 @@ LoRA 增量已保存: mini_gpt_lora.pt (16.4K 参数)
 | 训练 loss 低但新题仍错 | 正常——LoRA 与泛化无关（见第 5 章） | 换数据策略，不是调 r |
 | loss 不动 | 学习率太小（旁路从零开始） | LoRA 学习率可比全参微调大 5–10 倍 |
 
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch06-lora-rank-calc"></div>
+:::
+
 ## 实现路径 B：HuggingFace PEFT 实战
 
 PEFT 库把上面手写的一切封装成两行。在 Qwen2.5-0.5B-Instruct 上做同样的实验——教模型养成"【答案】X"的固定应答格式（**只靠示例，不靠指令**，system prompt 保持普通）：
@@ -171,6 +177,10 @@ Q: 12+13等于多少  (期望: 25)              # 未参与训练
 1. **可训练占比降到 0.149%**（vs 手写版的 10.68%）——真实模型只需极小的旁路就能承载行为改变，因为底座里已有丰富的中间表征，LoRA 只需"重新路由"它们。
 2. **没见过的题也对**——0.5B 底座本来就知道"埃及→开罗"（预训练灌进去的知识），LoRA 只教会它"该用什么格式输出"。对照第 5 章 mini 模型在没见过的题上全错的情形：**格式靠微调，事实靠预训练**，这条分界线在第 5 章埋下，在这里得到实证。
 3. **40 步就收敛**——行为适配是很浅的改动，不需要长训练。过久反而会把预训练能力磨坏（灾难性遗忘）。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch06-lora-target-modules"></div>
+:::
 
 ## 边界与取舍
 

@@ -39,6 +39,8 @@ $$\mathcal{L} = -\log \sigma\Big(\beta \big[\underbrace{(\log \pi_\theta(y_w|x) 
 
 **隐式奖励（Implicit Reward）**：训练完的模型其实自带一个打分器——$r(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{ref}(y|x)}$。评估对齐效果的标准做法就是比较两个候选答案的隐式奖励，而不是只看生成输出。
 
+![DPO（Direct Preference Optimization）偏好对齐机制](assets/diagrams/dpo-alignment-flow.svg)
+
 ## 实现路径 A：手写 DPO（mini-GPT）
 
 数据：把第 5 章的 QA 数据改造成**偏好对**——chosen = 正确答案，rejected = 似是而非的错误（别的首都、差 1 的和）。共 131 对，留 4 对模型没见过的做评估。
@@ -107,6 +109,10 @@ Q: 7+8等于多少
 - **坑 1：采样打散了配对。** 第一版直接 `randperm` 采 32 行再按偶偶奇奇切分——随机采样后"偶数位"不再对应 chosen，边际在 ±0 附近剧烈震荡，训练无效。修法是**按对采样**（先抽对的编号，再取每对的两行）。凡是成对数据，采样必须保持配对结构。
 - **坑 2：训过头，模型崩坏。** 第二版 lr=5e-4 训 2000 步，边际冲到 +16，loss 不降反升，生成彻底乱掉（7+8 的候选里"70"被排到第一）。全参数 DPO 的隐式奖励没有上限约束，**偏好可以无限放大，代价是语言能力**。最终配置（β=0.5、lr=3e-5、400 步）取得"训练对 100%、排序健康"的平衡。工业界的对应药方：合适的 β + 学习率 + 早期停止 + loss 曲线监控。
 
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch08-dpo-loss-sim"></div>
+:::
+
 ## 实现路径 B：TRL DPOTrainer 实战
 
 TRL 把手写的一切封装成一个 Trainer。数据集用 `prompt / chosen / rejected` 三列（对话式格式会自动套 chat template），LoRA 策略 + 底座当参考模型：
@@ -162,6 +168,10 @@ DPO 适配器已保存: qwen_dpo_adapter/
 **一个必须诚实交代的实验细节**：用贪心解码直接检查生成结果，你会发现输出**未必**变成"【答案】"格式。DPO 优化的是候选之间的**偏好排序**，不是贪心路径；工业实践中 DPO 之后的标准评估就是采样 + 计算 win rate（赢率），而不是看单次贪心输出。这也是为什么评估方法（第 10 章）和对齐方法必须配套设计。
 
 **另一个实战教训**：不要直接用 trainer 内存里的模型做训练后生成——训练后的配置状态不可靠，我们最初这样做时输出全是乱码，而把适配器保存后加载到全新底座上生成完全正常。**"保存适配器 → 新底座加载"是发布对齐模型的标准流程。**
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch08-rlhf-vs-dpo"></div>
+:::
 
 ## 边界与取舍
 

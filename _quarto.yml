@@ -1,11 +1,22 @@
 project:
   type: book
+  output-dir: _book
+  resources:
+    - "assets/toys/**"
+    - "assets/diagrams/**"
 
 book:
   title: "动手做大模型"
   subtitle: "从零训练到微调实战"
   author: "米霖"
   date: today
+  description: "一本面向工程师的大语言模型实战书籍：手写 BPE 与 mini-GPT，跑通预训练、SFT、LoRA/QLoRA、DPO、数据工程、评估、VLM 与量化部署。"
+  cover-image: assets/cover.svg
+  favicon: assets/favicon.svg
+  sidebar:
+    style: docked
+    search: true
+    collapse-level: 2
   chapters:
     - index.qmd
     - part: "第一部分：原理与从零实现"
@@ -38,6 +49,10 @@ format:
     theme:
       light: cosmo
       dark: darkly
+    css:
+      - assets/custom.css
+      - assets/toys.css
+    include-after-body: assets/toys-loader.html
     toc: true
     toc-depth: 3
     number-sections: true

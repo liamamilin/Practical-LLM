@@ -1,1 +1,11 @@
-# References {#references}
+# 参考文献与经典论文脉络 {#references .unnumbered}
+
+本书每一章的手写实现与工业复现，均对应大语言模型发展史上的关键里程碑论文：
+
+- **分词与架构基础**：子词切分 BPE [@sennrich2016bpe]、Transformer 自注意力架构 [@vaswani2017attention] 与 Decoder-Only 自回归范式 GPT-2 [@radford2019gpt2]。
+- **规模律与指令微调**：神经语言模型 Scaling Laws [@kaplan2020scaling] 与基于人类反馈的指令遵循微调 InstructGPT [@ouyang2022instructgpt]。
+- **参数高效微调与偏好对齐**：低秩适配 LoRA [@hu2022lora]、4-bit 量化微调 QLoRA [@dettmers2023qlora] 与直接偏好优化 DPO [@rafailov2023dpo]。
+- **多模态与推理部署**：视觉指令微调 LLaVA [@liu2023llava] 与面向高吞吐推理的 PagedAttention / vLLM [@kwon2023vllm]。
+
+::: {#refs}
+:::

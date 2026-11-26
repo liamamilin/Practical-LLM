@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" width="960" height="310" role="img" aria-label="多模态 VLM 架构与 KV Cache 量化推理部署图">
+  <rect width="960" height="310" rx="14" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="19" font-weight="700">多模态 VLM 视觉拼接与高效量化推理部署</text>
+  <text x="480" y="56" text-anchor="middle" fill="#64748b" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5">视觉编码器把图像切成 Patch Token 投射进语言空间；部署端用 KV Cache + 量化 + 连续批处理提速</text>
+
+  <defs>
+    <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <!-- Image -> ViT -> Projector -->
+  <rect x="24" y="84" width="166" height="72" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="107" y="114" text-anchor="middle" fill="#0f766e" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13" font-weight="700">Image Patches</text>
+  <text x="107" y="138" text-anchor="middle" fill="#475569" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">Vision Encoder (ViT)</text>
+
+  <line x1="190" y1="120" x2="218" y2="120" stroke="#0284c7" stroke-width="2" marker-end="url(#arr6)"/>
+
+  <rect x="224" y="84" width="166" height="72" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="307" y="114" text-anchor="middle" fill="#0369a1" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13" font-weight="700">Projector (MLP)</text>
+  <text x="307" y="138" text-anchor="middle" fill="#475569" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">对齐到 LLM 隐藏维度</text>
+
+  <!-- Text Tokens -->
+  <rect x="24" y="174" width="366" height="62" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+  <text x="207" y="202" text-anchor="middle" fill="#0f172a" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13" font-weight="700">Text Tokens（Prompt 文本嵌入序列）</text>
+  <text x="207" y="222" text-anchor="middle" fill="#64748b" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">与视觉 Token 拼接为统一序列送入 LLM Decoder</text>
+
+  <line x1="390" y1="120" x2="432" y2="148" stroke="#0284c7" stroke-width="2" marker-end="url(#arr6)"/>
+  <line x1="390" y1="205" x2="432" y2="176" stroke="#0284c7" stroke-width="2" marker-end="url(#arr6)"/>
+
+  <!-- LLM Decoder + KV Cache -->
+  <rect x="438" y="86" width="236" height="150" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="556" y="116" text-anchor="middle" fill="#6d28d9" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">Quantized LLM Decoder</text>
+  <text x="556" y="144" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">Prefill（并行算 Prompt）</text>
+  <text x="556" y="168" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">Decode（复用 KV Cache）</text>
+  <text x="556" y="210" text-anchor="middle" fill="#6d28d9" font-family="monospace" font-size="11.5">INT4 / GGUF / AWQ</text>
+
+  <line x1="674" y1="161" x2="704" y2="161" stroke="#0284c7" stroke-width="2" marker-end="url(#arr6)"/>
+
+  <!-- Serving Engine -->
+  <rect x="710" y="86" width="226" height="150" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="823" y="116" text-anchor="middle" fill="#b45309" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">推理服务引擎</text>
+  <text x="823" y="144" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">PagedAttention / 连续批处理</text>
+  <text x="823" y="168" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">vLLM · llama.cpp · Ollama</text>
+  <text x="823" y="210" text-anchor="middle" fill="#b45309" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5" font-weight="700">OpenAI 兼容 API 流式输出</text>
+
+  <rect x="24" y="260" width="912" height="32" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="480" y="281" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="600">核心指标：首字延迟 TTFT（受 Prefill 算力限制）与 生成速度 TPOT（受显存带宽与 KV Cache 限制）</text>
+</svg>

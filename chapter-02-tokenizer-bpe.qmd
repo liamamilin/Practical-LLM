@@ -43,6 +43,8 @@ BPE 是最流行的子词算法，训练过程朴素得出奇：
 
 合并次序就是分词规则：编码时按"先学的规则优先"把新文本切碎。理解了这四步，你就能理解 Qwen、GPT 系列所有 tokenizer 的内核。
 
+![BPE（Byte Pair Encoding）分词编码流程](assets/diagrams/bpe-tokenizer-flow.svg)
+
 ## 实现路径：手写 BPE
 
 实现只涉及三个函数 + 一个类，共约 100 行。逐块看：
@@ -101,6 +103,10 @@ def decode(self, ids):
 ```
 
 完整脚本见本章产物 `ch02_mini_bpe.py`，其中还包含一段小型中英混合训练语料。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch02-bpe-stepper"></div>
+:::
 
 ## 完整例子：训练 mini-BPE 并编码一句话
 
@@ -176,6 +182,10 @@ Qwen 切分 '大语言模型学习语言。' 的 token:
 2. **Qwen 打印的 token 是乱码样**：这是字节级 BPE 的显示约定——字节用类 Latin-1 字符显示，实际 id 是正常的。不影响任何功能，但第一次看到会很困惑，现在你知道原因了。
 3. **中英文 token 效率差异有了精确解释**：中文一个汉字 3 字节、常被拆分，"我今天心情很好…"15 字符要 9 token；英文 26 字符只要 6 token。这就是按 token 计费时中文相对"贵"的原因，也是第 1 章 `max_new_tokens=100` 不等于 100 个字的原因。
 4. **特殊 token 是词表预留的固定编号**（151644、151645 排在 15 万词表的尾部），不从文本切分产生，任何文本都不可能被切成它们——这是对话模板机制的基石。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch02-token-fertility-sim"></div>
+:::
 
 ## 边界与取舍
 

@@ -40,6 +40,8 @@ QLoRA 的显存账（Qwen2.5-7B，右列为本书实测）：
 
 **梯度检查点（Gradient Checkpointing）**：默认反向传播需要保存所有中间激活值；开启后只存少量检查点，反向时重新计算——**用约 30% 的额外计算时间换大幅显存节省**。显存不够时的第一杠杆。
 
+![LoRA 与 QLoRA：4-bit NF4 量化与低秩旁路显存优化](assets/diagrams/lora-qlora-arch.svg)
+
 ## 实现路径：QLoRA 代码与全参数流程
 
 ### 代码骨架（与第 6 章仅三处不同）
@@ -105,6 +107,10 @@ scp -P 19449 -r root@connect.westc.seetacloud.com:/root/qwen7b_qlora_adapter ./
 
 **用完关机**：AutoDL 按开机时长计费。关机后数据盘保留，下次开机环境还在。**不跑训练时切"无卡模式"开机（约 ¥0.1/小时），可以传文件、改代码**——但注意无卡模式下进程可能被平台限制杀掉，只适合轻量操作。
 
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch07-vram-budget-sim"></div>
+:::
+
 ## 完整例子：7B 模型的真实 QLoRA
 
 在 AutoDL vGPU-32GB（RTX 4080 SUPER 切片）上的真实运行结果：
@@ -133,6 +139,10 @@ Q: 给我一句话介绍你自己
 3. **最惊喜的是没见过的题**："什么是量子计算"不在训练数据里，回答却是标准的文言文句式（"……者，……也"）且事实基本正确。**风格/格式行为完美泛化，因为底座早已具备量子计算的知识**——第 5 章"格式靠微调、事实靠预训练"的分界线，在 7B 模型上以最漂亮的方式得到验证。
 
 （本次运行记录：约 12 分钟训练 + 15GB 模型下载，按 ¥1.58/小时计费约 ¥1）
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch07-nf4-quant-lab"></div>
+:::
 
 ## 边界与取舍
 

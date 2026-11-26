@@ -106,6 +106,10 @@ def judge_pick(q, ans_a, ans_b):
 (金标准: SFT 模型每题都应胜出)
 ```
 
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch10-eval-metrics-lab"></div>
+:::
+
 ## 结果解读
 
 **PPL 的对比非常清晰**：同风格文本 1.19，域外古诗 2031——相差三个数量级。这演示了 PPL 的正确用法：**检测数据域匹配度**。如果你的微调底座在你的领域文本上 PPL 异常高，说明底座没见过这类数据，继续预训练（domain-adaptive pretraining）比直接微调更对症。
@@ -125,6 +129,10 @@ def judge_pick(q, ans_a, ans_b):
 **纪律 3：包含未见过的问题。** 第 5 章已经演示：只测训练过的题，你测的是记忆力。评估集必须有一部分训练时从未出现的问题。
 
 **纪律 4：记录版本。** 评估集本身要版本化。每次微调都在变动的评估集上比较，数字之间没有可比性。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch10-contamination-checker"></div>
+:::
 
 ## 边界与取舍
 

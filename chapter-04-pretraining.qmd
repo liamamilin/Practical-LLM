@@ -95,6 +95,10 @@ checkpoint 已保存: mini_gpt_ckpt.pt
   大语言模型是亹��变���畊,语�然�模型���最好方�奢�来�测�...
 ```
 
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch04-loss-lr-sim"></div>
+:::
+
 ## 结果解读
 
 **Loss 曲线的形状**是一条标准的训练曲线，三个观察点：
@@ -116,6 +120,10 @@ checkpoint 已保存: mini_gpt_ckpt.pt
 `top_k=20` 的作用在 1.5 档最明显：它把概率 20 名以外的 token 直接禁掉，否则高温输出会彻底崩坏。**temperature 控制"说多稳"，top_k 控制"最离谱能离谱到哪"**——两者配合就是第 1 章 `generate()` 调参的全部秘密。
 
 **输出里的 `�`（替换符）**：字节级模型偶尔会生成破坏 UTF-8 边界的字节序列，解码时只能用 `�` 占位。真实 LLM 用子词 tokenizer（第 2 章）从机制上大幅缓解了这个问题——这也是"为什么不用字符级"的实例级答案。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch04-scaling-laws-lab"></div>
+:::
 
 ## 边界与取舍
 

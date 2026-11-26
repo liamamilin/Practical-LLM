@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="Decoder-Only Mini-GPT Transformer Block 架构图">
+  <rect width="960" height="320" rx="14" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="19" font-weight="700">Decoder-Only Transformer（Mini-GPT 前向数据流）</text>
+  <text x="480" y="56" text-anchor="middle" fill="#64748b" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5">张量形状全程保持 [Batch, Seq_Len, d_model]，仅在最后通过 LM Head 映射到词表维度</text>
+
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Embedding -->
+  <rect x="24" y="96" width="152" height="148" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+  <text x="100" y="128" text-anchor="middle" fill="#0f172a" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13" font-weight="700">Embedding</text>
+  <text x="100" y="156" text-anchor="middle" fill="#475569" font-family="-apple-system, sans-serif" font-size="11.5">Token Emb</text>
+  <text x="100" y="176" text-anchor="middle" fill="#475569" font-family="-apple-system, sans-serif" font-size="11.5">+ Position Emb</text>
+  <text x="100" y="220" text-anchor="middle" fill="#0284c7" font-family="monospace" font-size="11">[B, T, D]</text>
+
+  <line x1="176" y1="170" x2="202" y2="170" stroke="#475569" stroke-width="2" marker-end="url(#arr3)"/>
+
+  <!-- Transformer Block x N -->
+  <rect x="208" y="76" width="528" height="188" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="228" y="100" fill="#0369a1" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5" font-weight="700">TRANSFORMER BLOCK × N 层（带 Pre-LN 残差连接）</text>
+
+  <rect x="228" y="116" width="106" height="124" rx="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text x="281" y="156" text-anchor="middle" fill="#0f172a" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">LayerNorm</text>
+  <text x="281" y="182" text-anchor="middle" fill="#64748b" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11">稳定梯度分布</text>
+
+  <line x1="334" y1="178" x2="354" y2="178" stroke="#475569" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+  <rect x="360" y="116" width="174" height="124" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="447" y="144" text-anchor="middle" fill="#0369a1" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Causal Multi-Head</text>
+  <text x="447" y="164" text-anchor="middle" fill="#0369a1" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Self-Attention</text>
+  <text x="447" y="190" text-anchor="middle" fill="#475569" font-family="monospace" font-size="11">softmax(QKᵀ/√d + M)V</text>
+  <text x="447" y="216" text-anchor="middle" fill="#059669" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11">+ Residual 残差</text>
+
+  <line x1="534" y1="178" x2="554" y2="178" stroke="#475569" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+  <rect x="560" y="116" width="156" height="124" rx="9" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="638" y="144" text-anchor="middle" fill="#0f766e" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">LN + FFN (MLP)</text>
+  <text x="638" y="170" text-anchor="middle" fill="#475569" font-family="monospace" font-size="11">D → 4D → D</text>
+  <text x="638" y="192" text-anchor="middle" fill="#64748b" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11">GELU / SwiGLU</text>
+  <text x="638" y="216" text-anchor="middle" fill="#059669" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11">+ Residual 残差</text>
+
+  <line x1="736" y1="170" x2="762" y2="170" stroke="#475569" stroke-width="2" marker-end="url(#arr3)"/>
+
+  <!-- LM Head -->
+  <rect x="768" y="96" width="168" height="148" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="852" y="128" text-anchor="middle" fill="#b45309" font-family="-apple-system, sans-serif" font-size="13" font-weight="700">Final LN + LM Head</text>
+  <text x="852" y="156" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">输出每个位置的 Logits</text>
+  <text x="852" y="182" text-anchor="middle" fill="#64748b" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">Softmax → 下一词概率</text>
+  <text x="852" y="220" text-anchor="middle" fill="#b45309" font-family="monospace" font-size="11">[B, T, Vocab]</text>
+
+  <rect x="24" y="276" width="912" height="30" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="480" y="296" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5" font-weight="600">因果掩码（Causal Mask）将上三角置为 -∞，确保位置 t 只能看到 0..t，杜绝预测未来泄露</text>
+</svg>

@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Practical LLM — Editorial Typography & Adaptive Theme Stylesheet
+   ========================================================================== */
+
+:root {
+  --llm-accent: #0284c7;
+  --llm-emerald: #059669;
+  --llm-amber: #d97706;
+  --llm-surface: #ffffff;
+  --llm-border: #e2e8f0;
+  --llm-text: #1e293b;
+  --llm-muted: #475569;
+  --llm-quote-bg: #f1f5f9;
+  --llm-table-head: #f1f5f9;
+  --llm-table-stripe: #f8fafc;
+  --llm-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+body.quarto-dark {
+  --llm-accent: #38bdf8;
+  --llm-emerald: #34d399;
+  --llm-amber: #fbbf24;
+  --llm-surface: #1e293b;
+  --llm-border: #334155;
+  --llm-text: #e2e8f0;
+  --llm-muted: #94a3b8;
+  --llm-quote-bg: rgba(30, 41, 59, 0.72);
+  --llm-table-head: #1e293b;
+  --llm-table-stripe: rgba(30, 41, 59, 0.45);
+  --llm-shadow: 0 6px 22px rgba(0, 0, 0, 0.34);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  line-height: 1.76;
+  -webkit-font-smoothing: antialiased;
+}
+
+main.content {
+  max-width: 840px;
+}
+
+main.content h2 {
+  margin-top: 2.3rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1.5px solid var(--llm-border);
+  font-weight: 700;
+}
+
+main.content h3 {
+  margin-top: 1.7rem;
+  margin-bottom: 0.6rem;
+  color: var(--llm-accent);
+  font-weight: 700;
+}
+
+blockquote {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.2rem;
+  border-left: 4px solid var(--llm-accent);
+  background: var(--llm-quote-bg);
+  border-radius: 0 8px 8px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 1.25rem 0 1.5rem;
+  border: 1px solid var(--llm-border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.93rem;
+}
+
+table thead th {
+  background: var(--llm-table-head);
+  font-weight: 650;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1.5px solid var(--llm-border);
+}
+
+table tbody td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--llm-border);
+  vertical-align: top;
+}
+
+table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+table tbody tr:nth-child(even) {
+  background: var(--llm-table-stripe);
+}
+
+pre {
+  border-radius: 10px;
+  border: 1px solid var(--llm-border);
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+
+img[src*="assets/diagrams/"],
+.quarto-figure img[src*="assets/diagrams/"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.25rem auto;
+  border-radius: 12px;
+  border: 1px solid var(--llm-border);
+  box-shadow: var(--llm-shadow);
+  background: #ffffff;
+}
+
+.book-cover-hero {
+  display: block;
+  max-width: 340px;
+  width: 100%;
+  margin: 0 auto 1.5rem;
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+}

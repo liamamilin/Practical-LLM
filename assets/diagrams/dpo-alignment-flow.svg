@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 310" width="960" height="310" role="img" aria-label="DPO 直接偏好对齐计算流程图">
+  <rect width="960" height="310" rx="14" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" fill="#0f172a" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="19" font-weight="700">DPO（Direct Preference Optimization）偏好对齐机制</text>
+  <text x="480" y="56" text-anchor="middle" fill="#64748b" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5">无需单独训练 Reward Model 与 PPO 采样，直接用偏好对 (Prompt, Chosen, Rejected) 闭式优化策略模型</text>
+
+  <defs>
+    <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/>
+    </marker>
+  </defs>
+
+  <!-- Input Preference Pair -->
+  <rect x="24" y="88" width="212" height="154" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+  <text x="130" y="116" text-anchor="middle" fill="#0f172a" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">偏好样本三元组</text>
+  <text x="130" y="146" text-anchor="middle" fill="#334155" font-family="monospace" font-size="12">x : Prompt（问题）</text>
+  <text x="130" y="176" text-anchor="middle" fill="#059669" font-family="monospace" font-size="12">y_w : Chosen（更优）</text>
+  <text x="130" y="206" text-anchor="middle" fill="#dc2626" font-family="monospace" font-size="12">y_l : Rejected（较差）</text>
+
+  <line x1="236" y1="136" x2="274" y2="120" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr5)"/>
+  <line x1="236" y1="194" x2="274" y2="210" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr5)"/>
+
+  <!-- Policy Model -->
+  <rect x="280" y="86" width="248" height="68" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="404" y="114" text-anchor="middle" fill="#6d28d9" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">Policy 模型 π_θ（训练更新）</text>
+  <text x="404" y="138" text-anchor="middle" fill="#334155" font-family="monospace" font-size="11.5">log π_θ(y_w|x)  vs  log π_θ(y_l|x)</text>
+
+  <!-- Reference Model -->
+  <rect x="280" y="176" width="248" height="68" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+  <text x="404" y="204" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">Reference 模型 π_ref（冻结锚点）</text>
+  <text x="404" y="228" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="11.5">log π_ref(y_w|x)  vs  log π_ref(y_l|x)</text>
+
+  <line x1="528" y1="120" x2="574" y2="152" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr5)"/>
+  <line x1="528" y1="210" x2="574" y2="178" stroke="#6d28d9" stroke-width="2" marker-end="url(#arr5)"/>
+
+  <!-- DPO Loss -->
+  <rect x="580" y="96" width="356" height="138" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="758" y="126" text-anchor="middle" fill="#047857" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="14" font-weight="700">隐式奖励差与 DPO Loss</text>
+  <text x="758" y="156" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="12">Δ = β · [(log π_θ/π_ref)_w − (log π_θ/π_ref)_l]</text>
+  <text x="758" y="184" text-anchor="middle" fill="#047857" font-family="monospace" font-size="12.5" font-weight="700">L_DPO = −log σ(Δ)</text>
+  <text x="758" y="214" text-anchor="middle" fill="#475569" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5">提高 Chosen 相对概率 · 压低 Rejected · β 防止偏离过远</text>
+
+  <rect x="24" y="262" width="912" height="32" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="480" y="283" text-anchor="middle" fill="#334155" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12" font-weight="600">工程提示：β 通常取 0.1–0.5；β 过小容易模型坍塌，β 过大则几乎不偏离 SFT 原模型</text>
+</svg>

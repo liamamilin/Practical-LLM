@@ -1,16 +1,20 @@
 .DS_Store
-.Rproj.user
+.Rproj.user/
 .Rhistory
+.idea/
+.vscode/
 *.Rproj
 .quarto/
 _book/
+_freeze/
 site/
 
-# 大文件产物（模型权重 / 打包文件，可在本地重建）
+# 大文件产物（模型权重 / 打包文件 / 训练日志，可在本地重建）
 code/qwen_merged/
 code/dpo_out/
 code/qwen_dpo_adapter/tokenizer.json
 *.tar.gz
+*.log
 
 # Python 缓存
 __pycache__/

@@ -8,15 +8,15 @@ title: "大模型全景（LLM Overview）"
 
 本章回答三个问题：
 
-1. 大语言模型（Large Language Model, LLM）的本质是什么？
-2. 一个 LLM 从"一堆随机参数"到"能听话的助手"要经过哪几个阶段？
-3. 全书的 12 章分别在这条流水线的哪个位置？
+1.  大语言模型（Large Language Model, LLM）的本质是什么？
+2.  一个 LLM 从"一堆随机参数"到"能听话的助手"要经过哪几个阶段？
+3.  全书的 12 章分别在这条流水线的哪个位置？
 
 读完本章，你会亲手运行第一个 LLM 推理程序，并且能自己画出这条训练流水线。
 
 ## 环境要求
 
-```text
+``` text
 Python 3.10+
 pip install torch transformers    # Mac CPU 即可
 模型下载：约 1 GB（Qwen2.5-0.5B-Instruct，首次运行自动下载）
@@ -38,7 +38,7 @@ pip install torch transformers    # Mac CPU 即可
 
 一个最小的例子（伪代码）：
 
-```python
+``` python
 next_token_probs = model(["今天天气"])   # 输出：词表中每个 token 的概率
 # "真"  0.62
 # "不错" 0.11
@@ -47,16 +47,15 @@ next_token_probs = model(["今天天气"])   # 输出：词表中每个 token �
 
 模型生成一段话，就是把"预测下一个 token → 拼接到输入 → 再预测下一个"循环几十上百次。所以整个 LLM 世界，无论表面多复杂，内核都是这一个函数。
 
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch01-next-token-sampler"></div>
+:::
+
 ## 系统结构：四阶段训练流水线
 
 一个能用的 LLM，要经过四个阶段。这是全书的主线地图：
 
-```{mermaid}
-flowchart LR
-    A["1. 预训练<br/>海量文本<br/>学'接龙'"] --> B["2. SFT 指令微调<br/>几万条指令数据<br/>学'听话'"]
-    B --> C["3. 偏好对齐<br/>人类偏好数据<br/>学'回答得好'"]
-    C --> D["4. 部署<br/>量化加速<br/>学着'跑得快'"]
-```
+![大语言模型四阶段训练与部署流水线](assets/diagrams/llm-pipeline.svg)
 
 ### 阶段 1：预训练（Pretraining）——学会"说话"
 
@@ -72,7 +71,7 @@ flowchart LR
 
 base 模型只会续写，不会"你问它答"。SFT 用几万到几百万条**人工标注的指令-回答对**继续训练：
 
-```text
+``` text
 用户：把这句话翻译成英文：今天天气不错
 助手：The weather is nice today.
 ```
@@ -102,12 +101,12 @@ base 模型只会续写，不会"你问它答"。SFT 用几万到几百万条**�
 
 ### 一张表看完全流程
 
-| 阶段 | 数据 | 数据规模 | 学到什么 | 类比 |
-|---|---|---|---|---|
-| 预训练 | 原始文本 | 万亿 token | 语言+世界知识 | 读完全世界图书馆 |
-| SFT | 指令-回答对 | 10万+ 条 | 听懂指令 | 上岗培训 |
-| 对齐 | 偏好对 | 10万+ 条 | 回答得符合人的口味 | 绩效反馈 |
-| 部署 | 无 | — | — | 持证上岗 |
+| 阶段   | 数据        | 数据规模   | 学到什么           | 类比             |
+|--------|-------------|------------|--------------------|------------------|
+| 预训练 | 原始文本    | 万亿 token | 语言+世界知识      | 读完全世界图书馆 |
+| SFT    | 指令-回答对 | 10万+ 条   | 听懂指令           | 上岗培训         |
+| 对齐   | 偏好对      | 10万+ 条   | 回答得符合人的口味 | 绩效反馈         |
+| 部署   | 无          | —          | —                  | 持证上岗         |
 
 注意一个反直觉的事实：**模型 99% 的"知识"来自预训练，SFT 和对齐主要改变的是行为方式**。这也是为什么微调几百条数据就能显著改变模型行为——你不需要教它知识，只需要教它"怎么用已有的知识回应你"。
 
@@ -125,7 +124,7 @@ base 模型只会续写，不会"你问它答"。SFT 用几万到几百万条**�
 
 ## 完整例子：hello_llm.py
 
-```python
+``` python
 # ch01_hello_llm.py
 # 环境要求: pip install torch transformers
 # 硬件: CPU 即可 (Mac 建议), 模型约 1GB 首次自动下载
@@ -195,7 +194,7 @@ for idx, p in zip(top5.indices, top5.values):
 
 运行：
 
-```bash
+``` bash
 python ch01_hello_llm.py
 ```
 
@@ -203,7 +202,7 @@ python ch01_hello_llm.py
 
 典型输出（Mac M 系列 / MPS 实测，采样导致回答每次略不同）：
 
-```text
+``` text
 使用设备: mps
 ----------------------------------------
 送入模型的原始文本:
@@ -229,11 +228,15 @@ You are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>
 
 三个值得注意的观察：
 
-1. **对话模板的痕迹**：送入模型的不是你的一句话，而是带 `<|im_start|>` 标记的格式化文本。注意模板还自动插入了一段英文 system prompt（`You are Qwen...`）——我们没写它，`apply_chat_template` 按 Qwen 的约定自动加上的。这些特殊 token 告诉模型"这是用户说的、现在该你说了"。SFT 之所以能让 base 模型听话，本质上就是教会了模型识别这些标记并按格式回应——第 5 章会亲手构造这个过程。
-2. **回答是逐 token 生成的**：`max_new_tokens=100` 不是 100 个字。中文一个字通常是 1–2 个 token，这也解释了为什么各 API 按 token 计费。
-3. **top5 概率印证了"接龙"本质**：模型此刻正在算"该说哪个字"的概率分布，"大"（语言模型）以最高概率胜出。每一次生成都重复这个过程。
+1.  **对话模板的痕迹**：送入模型的不是你的一句话，而是带 `<|im_start|>` 标记的格式化文本。注意模板还自动插入了一段英文 system prompt（`You are Qwen...`）——我们没写它，`apply_chat_template` 按 Qwen 的约定自动加上的。这些特殊 token 告诉模型"这是用户说的、现在该你说了"。SFT 之所以能让 base 模型听话，本质上就是教会了模型识别这些标记并按格式回应——第 5 章会亲手构造这个过程。
+2.  **回答是逐 token 生成的**：`max_new_tokens=100` 不是 100 个字。中文一个字通常是 1–2 个 token，这也解释了为什么各 API 按 token 计费。
+3.  **top5 概率印证了"接龙"本质**：模型此刻正在算"该说哪个字"的概率分布，"大"（语言模型）以最高概率胜出。每一次生成都重复这个过程。
 
 如果 `do_sample=False`（贪心模式），模型每次都选概率最高的 token——回答固定但容易呆板重复。采样的随机性来自 `temperature` 和 `top_p`，第 4 章会展开这对参数的数学含义。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch01-pipeline-comparator"></div>
+:::
 
 ## 边界与取舍
 
@@ -241,7 +244,7 @@ You are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>
 
 **下载不动的替代方案。** 如果网络下载 HuggingFace 模型困难，设置国内镜像后重试：
 
-```bash
+``` bash
 export HF_ENDPOINT=https://hf-mirror.com
 ```
 
@@ -251,16 +254,10 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 读完本章，你拿到了：
 
-1. **一张流程图**：预训练 → SFT → 对齐 → 部署，四阶段、各自的数据和产物
-2. **一个判断框架**："模型 99% 的知识来自预训练，微调改变行为"——这个框架将指导你后面所有微调决策
-3. **一个可运行脚本** `ch01_hello_llm.py`：包含全书通用的设备检测逻辑和推理三步式
-4. **一组核心词汇**：token、tokenizer、chat template、temperature/top_p、base/instruct 模型
-
-**概念—操作增量：**
-
-- **Concept 增量**：LLM 四阶段流水线（预训练→SFT→对齐→部署）；token；base 与 instruct 模型的区别；temperature/top_p
-- **Operation 增量**：能加载任意 HF 模型完成一次对话推理；能查看 next-token 概率分布；能调整采样参数观察行为变化
-- **Judgment 增量**：模型 99% 的知识来自预训练、微调只改行为——这是判断"微调能否解决你的问题"的第一规则
+1.  **一张流程图**：预训练 → SFT → 对齐 → 部署，四阶段、各自的数据和产物
+2.  **一个判断框架**："模型 99% 的知识来自预训练，微调改变行为"——这个框架将指导你后面所有微调决策
+3.  **一个可运行脚本** `ch01_hello_llm.py`：包含全书通用的设备检测逻辑和推理三步式
+4.  **一组核心词汇**：token、tokenizer、chat template、temperature/top_p、base/instruct 模型
 
 ## 小结：连接下一章
 

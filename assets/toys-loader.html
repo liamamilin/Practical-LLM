@@ -1,0 +1,18 @@
+<script src="assets/toys/core.js"></script>
+<script src="assets/toys/part1.js"></script>
+<script src="assets/toys/part2.js"></script>
+<script src="assets/toys/part3.js"></script>
+<script>
+  (function () {
+    function boot() {
+      if (window.LLMToys && typeof window.LLMToys.mountAll === 'function') {
+        window.LLMToys.mountAll(document);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  })();
+</script>

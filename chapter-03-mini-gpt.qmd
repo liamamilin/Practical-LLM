@@ -35,6 +35,8 @@ pip install torch
 
 **LayerNorm——解决"数值尺度漂移"。** 把每个位置的向量归一化到均值 0 方差 1（再学一个缩放），防止深层堆叠后数值爆炸或消失。GPT 的排布是"先归一化再进子层"（Pre-LN），这是训练稳定的关键细节。
 
+![Decoder-Only Transformer（Mini-GPT 前向数据流）](assets/diagrams/transformer-block.svg)
+
 ## 实现路径：四块拼一个 GPT
 
 ### 块 1：因果自注意力
@@ -148,6 +150,10 @@ class MiniGPT(nn.Module):
 - **token embedding + 位置 embedding 相加**：模型看到的必须是"内容 + 位置"的合体。自注意力本身对位置完全无感（把序列打乱，注意力输出只是跟着乱序），位置信息必须显式注入。这是最简方案（可学习位置表），现代模型多用旋转位置编码 RoPE，思想相同。
 - **交叉熵的错位对齐**：`logits[:, :-1]` 和 `targets[:, 1:]`——第 $i$ 个位置的预测要和第 $i+1$ 个真实 token 对齐，因为模型的任务是"预测下一个"。
 
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch03-causal-attention-lab"></div>
+:::
+
 ## 完整例子：实例化并验证
 
 完整脚本 `ch03_mini_gpt.py`（配置：2 层 × 2 头 × 64 维，窗口 64，字节级词表 256——刻意做小，CPU 秒级）：
@@ -172,6 +178,10 @@ logits 形状: (4, 32, 256)  (batch, 序列长, 词表)
 1. **初始 loss ≈ ln(vocab_size)**。随机初始化的模型输出接近均匀分布，交叉熵应为 $\ln 256 = 5.545$。实测 5.766，略高是输出头偏置未归零的正常现象。**这个检查是所有训练的第一道闸门**：如果你的模型初始 loss 远离 ln(vocab)，先别训练，回头查初始化。第 4 章你会看到 loss 从 5.5 一路降下去。
 2. **logits 形状 (4, 32, 256)**：每个位置、每个词表 token 都有一个分数——这就是第 1 章 top5 概率的来源，采样只是先 softmax 再抽签。
 3. **生成输出是乱码**。随机权重的模型当然产出噪声字节——正常。如果这里崩掉（NaN、报错），说明前向或采样有 bug，别进入第 4 章训练。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch03-param-calculator"></div>
+:::
 
 ## 边界与取舍
 

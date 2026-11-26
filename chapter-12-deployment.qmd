@@ -45,6 +45,8 @@ GGUF 模型 (首次运行下载, 约 500MB):
 
 **合并（Merge）**：第 6 章说过，LoRA 适配器可以合并回底座（`merge_and_unload()`），得到零推理开销的独立模型。发布场景选合并；多风格切换场景保留适配器。
 
+![多模态 VLM 视觉拼接与高效量化推理部署](assets/diagrams/vlm-deploy-arch.svg)
+
 ## 实现路径：三步上线
 
 ### 第 1 步：llama.cpp 量化推理
@@ -83,6 +85,10 @@ demo = gr.ChatInterface(fn=respond, title="我的微调模型")
 demo.launch()          # 本地: http://127.0.0.1:7860
                        # 公网分享: demo.launch(share=True) 生成临时链接
 ```
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch12-kv-cache-sim"></div>
+:::
 
 ## 完整例子
 
@@ -124,6 +130,10 @@ out = llm.generate(["法国的首都是哪里"],
 ```
 
 vLLM 的核心是连续批处理（continuous batching）：新请求随时插入正在生成的批次，GPU 利用率远高于逐请求推理。它是所有开源推理服务的默认后端。
+
+::: {.content-visible when-format="html"}
+<div data-llm-toy="ch12-deploy-engine-matrix"></div>
+:::
 
 ## 边界与取舍
 
