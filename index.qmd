@@ -2,10 +2,6 @@
 title: "前言"
 ---
 
-::: {.content-visible when-format="html"}
-<img src="assets/cover.svg" alt="动手做大模型 — 封面" class="book-cover-hero" />
-:::
-
 **这本书写给谁？** 有编程基础（会 Python、会用命令行）的工程师。不要求深度学习背景——需要的数学和直觉，都会在用到的地方现场建立。
 
 **这本书讲什么？** 大语言模型（LLM）从零到产品的完整流程：手写 Transformer → 预训练 → SFT 微调 → LoRA/QLoRA → DPO 对齐 → 数据工程 → 评估 → 多模态 → 部署。每一环都不是“听懂了”，而是“亲手跑通了”。
